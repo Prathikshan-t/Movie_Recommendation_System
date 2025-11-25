@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Recommended Movies</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <div class="container">
+        <h1 class="title">💯 Recommended Movies 💯 </h1>
+
+        <div id="recommendations" class="recommend-list"></div>
+    </div>
+
+    <script>
+        let movieName = localStorage.getItem("movie_name");
+
+        async function loadResults() {
+            let res = await fetch('http://127.0.0.1:5000/recommend', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ movie: movieName })
+            });
+
+            let data = await res.json();
+
+            let list = document.getElementById('recommendations');
+            list.innerHTML = '';
+
+            data.movies.forEach(m => {
+                let card = document.createElement('div');
+                card.className = 'movie-card';
+                
+                card.innerHTML = `
+                    <img src="${m.poster}" class="poster">
+                    <div class="movie-title">${m.title}</div>
+                    <div class="rating">⭐ ${m.rating}</div>
+                    <div class="overview">${m.overview}</div>
+                `;
+                
+                list.appendChild(card);
+            });
+        }
+
+        loadResults();
+    </script>
+
+</body>
+</html>
